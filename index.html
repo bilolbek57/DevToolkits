@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>DevToolkit — Every tool a developer needs, in one place</title>
+<meta name="description" content="DevToolkit is a fast, focused suite of everyday developer utilities: password generator, JSON formatter, QR codes, color tools, converters and more." />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<!-- ============ SKIP LINK (Accessibility) ============ -->
+<a class="skip-link" href="#main-content">Skip to content</a>
+
+<!-- ============ MOBILE TOPBAR TOGGLE ============ -->
+<button class="sidebar-toggle" id="sidebarToggle" aria-label="Toggle navigation" aria-expanded="false">
+  <span></span><span></span><span></span>
+</button>
+
+<div class="app-shell">
+
+  <!-- ============================= SIDEBAR ============================= -->
+  <aside class="sidebar" id="sidebar" aria-label="Primary navigation">
+    <div class="sidebar-brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 32 32" width="26" height="26">
+          <path d="M4 16 L13 6 L13 12 L8 16 L13 20 L13 26 Z" fill="currentColor" opacity="0.9"/>
+          <path d="M28 16 L19 6 L19 12 L24 16 L19 20 L19 26 Z" fill="currentColor"/>
+        </svg>
+      </div>
+      <span class="brand-name">DevToolkit</span>
+    </div>
+
+    <nav class="sidebar-nav">
+      <p class="nav-label">Menu</p>
+      <ul>
+        <li><button class="nav-item active" data-view="home"><i data-icon="home"></i><span>Home</span></button></li>
+        <li><button class="nav-item" data-view="all-tools"><i data-icon="grid"></i><span>All Tools</span></button></li>
+        <li><button class="nav-item" data-view="favorites"><i data-icon="star"></i><span>Favorites</span><span class="nav-count" id="favCount">0</span></button></li>
+        <li><button class="nav-item" data-view="recent"><i data-icon="clock"></i><span>Recently Used</span></button></li>
+        <li><button class="nav-item" data-view="settings"><i data-icon="settings"></i><span>Settings</span></button></li>
+      </ul>
+
+      <p class="nav-label">Tools</p>
+      <ul id="sidebarToolList" class="sidebar-tool-list">
+        <!-- populated by JS -->
+      </ul>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="sidebar-status">
+        <span class="status-dot"></span>
+        <span>All systems local &amp; private</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- backdrop for mobile sidebar -->
+  <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+  <!-- ============================= MAIN ============================= -->
+  <div class="app-main">
+
+    <!-- ============ TOPBAR ============ -->
+    <header class="topbar">
+      <div class="topbar-search">
+        <i data-icon="search"></i>
+        <input type="text" id="globalSearch" placeholder="Search tools… (Password, JSON, QR, Gradient…)" autocomplete="off" aria-label="Search tools" />
+        <kbd>/</kbd>
+        <div class="search-results" id="searchResults" hidden></div>
+      </div>
+      <div class="topbar-actions">
+        <button class="icon-btn" id="themeAccentBtn" title="Accent color" aria-label="Change accent color">
+          <i data-icon="droplet"></i>
+        </button>
+        <a class="icon-btn" href="#" id="gotoSettings" title="Settings" aria-label="Settings">
+          <i data-icon="settings"></i>
+        </a>
+      </div>
+    </header>
+
+    <!-- ============ MAIN CONTENT ============ -->
+    <main id="main-content">
+
+      <!-- ======================================================= -->
+      <!-- HOME VIEW                                                -->
+      <!-- ======================================================= -->
+      <section class="view active" id="view-home" data-view-panel="home">
+
+        <!-- HERO -->
+        <section class="hero">
+          <div class="hero-glow" aria-hidden="true"></div>
+          <p class="eyebrow fade-in">12 tools · 0 signup · 100% local</p>
+          <h1 class="fade-in delay-1">Your everyday dev tools,<br><span class="text-gradient">finally in one place.</span></h1>
+          <p class="hero-sub fade-in delay-2">Generate passwords, format JSON, build gradients, preview markdown — instantly, in your browser. Nothing you type ever leaves this tab.</p>
+
+          <div class="hero-search fade-in delay-3">
+            <i data-icon="search"></i>
+            <input type="text" id="heroSearch" placeholder="Try “password”, “json”, “gradient”…" autocomplete="off" />
+            <button class="btn btn-primary" id="heroSearchBtn">Find tool</button>
+          </div>
+
+          <div class="hero-tags fade-in delay-3">
+            <button class="tag-chip" data-jump="password-generator">Password Generator</button>
+            <button class="tag-chip" data-jump="json-formatter">JSON Formatter</button>
+            <button class="tag-chip" data-jump="qr-generator">QR Codes</button>
+            <button class="tag-chip" data-jump="gradient-generator">Gradients</button>
+            <button class="tag-chip" data-jump="pomodoro-timer">Pomodoro</button>
+          </div>
+        </section>
+
+        <!-- STATS -->
+        <section class="stats-strip fade-in-up">
+          <div class="stat-card">
+            <span class="stat-num" data-count="12">0</span>
+            <span class="stat-label">Tools available</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-num" data-count="0" data-suffix="ms">0</span>
+            <span class="stat-label">Server round-trips</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-num" data-count="100" data-suffix="%">0</span>
+            <span class="stat-label">Runs in your browser</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-num" id="statFavorites" data-count="0">0</span>
+            <span class="stat-label">Your favorites</span>
+          </div>
+        </section>
+
+        <!-- FEATURED TOOLS -->
+        <section class="section-block">
+          <div class="section-heading">
+            <div>
+              <h2>Featured tools</h2>
+              <p>The ones developers reach for the most.</p>
+            </div>
+          </div>
+          <div class="tool-grid" id="featuredGrid"></div>
+        </section>
+
+        <!-- CATEGORIES -->
+        <section class="section-block">
+          <div class="section-heading">
+            <div>
+              <h2>Browse by category</h2>
+              <p>Jump straight to the kind of tool you need.</p>
+            </div>
+          </div>
+          <div class="category-grid" id="categoryGrid"></div>
+        </section>
+
+        <!-- FAQ -->
+        <section class="section-block">
+          <div class="section-heading">
+            <div>
+              <h2>Frequently asked</h2>
+              <p>Quick answers before you dive in.</p>
+            </div>
+          </div>
+          <div class="faq-list" id="faqList"></div>
+        </section>
+
+      </section>
+
+      <!-- ======================================================= -->
+      <!-- ALL TOOLS VIEW                                           -->
+      <!-- ======================================================= -->
+      <section class="view" id="view-all-tools" data-view-panel="all-tools">
+        <div class="page-head">
+          <h1>All Tools</h1>
+          <p>Every utility in DevToolkit, in one grid.</p>
+        </div>
+        <div class="filter-row" id="categoryFilters"></div>
+        <div class="tool-grid" id="allToolsGrid"></div>
+      </section>
+
+      <!-- ======================================================= -->
+      <!-- FAVORITES VIEW                                           -->
+      <!-- ======================================================= -->
+      <section class="view" id="view-favorites" data-view-panel="favorites">
+        <div class="page-head">
+          <h1>Favorites</h1>
+          <p>Tools you've starred for quick access.</p>
+        </div>
+        <div class="tool-grid" id="favoritesGrid"></div>
+        <div class="empty-state" id="favoritesEmpty" hidden>
+          <i data-icon="star"></i>
+          <h3>No favorites yet</h3>
+          <p>Star a tool from its card or its page to pin it here.</p>
+        </div>
+      </section>
+
+      <!-- ======================================================= -->
+      <!-- RECENT VIEW                                              -->
+      <!-- ======================================================= -->
+      <section class="view" id="view-recent" data-view-panel="recent">
+        <div class="page-head">
+          <div>
+            <h1>Recently Used</h1>
+            <p>Your last opened tools, most recent first.</p>
+          </div>
+          <button class="btn btn-ghost btn-sm" id="clearRecentBtn">Clear history</button>
+        </div>
+        <div class="tool-grid" id="recentGrid"></div>
+        <div class="empty-state" id="recentEmpty" hidden>
+          <i data-icon="clock"></i>
+          <h3>Nothing here yet</h3>
+          <p>Open any tool and it'll show up in your history.</p>
+        </div>
+      </section>
+
+      <!-- ======================================================= -->
+      <!-- SETTINGS VIEW                                            -->
+      <!-- ======================================================= -->
+      <section class="view" id="view-settings" data-view-panel="settings">
+        <div class="page-head">
+          <h1>Settings</h1>
+          <p>Personalize DevToolkit and manage your local data.</p>
+        </div>
+
+        <div class="settings-grid">
+          <div class="card settings-card">
+            <h3>Accent color</h3>
+            <p class="muted">Choose the highlight color used across buttons and links.</p>
+            <div class="accent-swatches" id="accentSwatches"></div>
+          </div>
+
+          <div class="card settings-card">
+            <h3>Animations</h3>
+            <p class="muted">Turn off motion effects for a snappier, calmer interface.</p>
+            <label class="switch-row">
+              <span>Enable animations</span>
+              <span class="switch">
+                <input type="checkbox" id="animationsToggle" checked />
+                <span class="switch-track"><span class="switch-thumb"></span></span>
+              </span>
+            </label>
+          </div>
+
+          <div class="card settings-card">
+            <h3>Your data</h3>
+            <p class="muted">Favorites, history and preferences are stored only in this browser (LocalStorage).</p>
+            <div class="settings-actions">
+              <button class="btn btn-ghost btn-sm" id="clearFavoritesBtn">Clear favorites</button>
+              <button class="btn btn-ghost btn-sm" id="clearHistoryBtn">Clear history</button>
+              <button class="btn btn-danger btn-sm" id="clearAllBtn">Reset everything</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ======================================================= -->
+      <!-- TOOL VIEWS                                               -->
+      <!-- ======================================================= -->
+
+      <!-- ---------- PASSWORD GENERATOR ---------- -->
+      <section class="view" id="view-password-generator" data-view-panel="tool">
+        <div class="tool-header" data-tool-id="password-generator">
+          <div>
+            <p class="tool-eyebrow">Security</p>
+            <h1>Password Generator</h1>
+            <p class="tool-desc">Create strong, random passwords with full control over composition.</p>
+          </div>
+          <button class="fav-btn" data-fav-toggle="password-generator" aria-label="Toggle favorite"><i data-icon="star"></i></button>
+        </div>
+
+        <div class="tool-panel card">
+          <div class="pw-display">
+            <input type="text" id="pwOutput" readonly aria-label="Generated password" />
+            <button class="icon-btn" id="pwCopyBtn" title="Copy password"><i data-icon="copy"></i></button>
+            <button class="icon-btn" id="pwRegenBtn" title="Generate new password"><i data-icon="refresh"></i></button>
+          </div>
+
+          <div class="pw-strength">
+            <div class="pw-strength-bar"><span id="pwStrengthFill"></span></div>
+            <span class="pw-strength-label" id="pwStrengthLabel">—</span>
+          </div>
+
+          <div class="control-row">
+            <label for="pwLength">Length</label>
+            <div class="range-row">
+              <input type="range" id="pwLength" min="4" max="64" value="16" />
+              <span class="range-value" id="pwLengthValue">16</span>
+            </div>
+          </div>
+
+          <div class="checkbox-grid">
+            <label class="check-pill"><input type="checkbox" id="pwUpper" checked /><span>Uppercase (A–Z)</span></label>
+            <label class="check-pill"><input type="checkbox" id="pwLower" checked /><span>Lowercase (a–z)</span></label>
+            <label class="check-pill"><input type="checkbox" id="pwNumbers" checked /><span>Numbers (0–9)</span></label>
+            <label class="check-pill"><input type="checkbox" id="pwSymbols" checked /><span>Symbols (!@#$…)</span></label>
+          </div>
+
+          <button class="btn btn-primary btn-block" id="pwGenerateBtn">Generate Password</button>
+        </div>
+      </section>
+
+      <!-- ---------- JSON FORMATTER ---------- -->
+      <section class="view" id="view-json-formatter" data-view-panel="tool">
+        <div class="tool-header" data-tool-id="json-formatter">
+          <div>
+            <p class="tool-eyebrow">Data</p>
+            <h1>JSON Formatter</h1>
+            <p class="tool-desc">Format, validate, minify and download JSON.</p>
+          </div>
+          <button class="fav-btn" data-fav-toggle="json-formatter" aria-label="Toggle favorite"><i data-icon="star"></i></button>
+        </div>
+
+        <div class="tool-panel card">
+          <div class="toolbar-row">
+            <button class="btn btn-primary btn-sm" id="jsonFormatBtn">Format</button>
+            <button class="btn btn-ghost btn-sm" id="jsonMinifyBtn">Minify</button>
+            <button class="btn btn-ghost btn-sm" id="jsonCopyBtn">Copy</button>
+            <button class="btn btn-ghost btn-sm" id="jsonDownloadBtn">Download</button>
+            <button class="btn btn-ghost btn-sm" id="jsonClearBtn">Clear</button>
+            <span class="json-status" id="jsonStatus"></span>
+          </div>
+          <textarea id="jsonInput" class="code-area" spellcheck="false" placeholder='Paste JSON here, e.g. {"name":"Ada","skills":["C","Math"]}'></textarea>
+        </div>
+      </section>
+
+      <!-- ---------- QR CODE GENERATOR ---------- -->
+      <section class="view" id="view-qr-generator" data-view-panel="tool">
+        <div class="tool-header" data-tool-id="qr-generator">
+          <div>
+            <p class="tool-eyebrow">Media</p>
+            <h1>QR Code Generator</h1>
+            <p class="tool-desc">Turn any text or link into a scannable QR code.</p>
+          </div>
+          <button class="fav-btn" data-fav-toggle="qr-generator" aria-label="Toggle favorite"><i data-icon="star"></i></button>
+        </div>
+
+        <div class="tool-panel card two-col">
+          <div class="two-col-left">
+            <label for="qrInput" class="field-label">Text or URL</label>
+            <textarea id="qrInput" class="text-area-sm" placeholder="https://example.com">https://example.com</textarea>
+
+            <label for="qrColor" class="field-label">Foreground color</label>
+            <div class="color-input-row">
+              <input type="color" id="qrColor" value="#3B82F6" />
+              <input type="color" id="qrBg" value="#07111F" />
+              <span class="muted">Foreground / Background</span>
+            </div>
+
+            <div class="control-row">
+              <label for="qrSize">Size</label>
+              <div class="range-row">
+                <input type="range" id="qrSize" min="120" max="400" value="240" />
+                <span class="range-value" id="qrSizeValue">240px</span>
+              </div>
+            </div>
+
+            <div class="toolbar-row">
+              <button class="btn btn-primary btn-sm" id="qrGenerateBtn">Generate</button>
+              <button class="btn btn-ghost btn-sm" id="qrDownloadBtn">Download PNG</button>
+            </div>
+          </div>
+          <div class="two-col-right qr-preview-wrap">
+            <div class="qr-preview" id="qrPreview">
+              <canvas id="qrCanvas" width="240" height="240"></canvas>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ---------- COLOR PALETTE GENERATOR ---------- -->
+      <section class="view" id="view-color-palette" data-view-panel="tool">
+        <div class="tool-header" data-tool-id="color-palette">
+          <div>
+            <p class="tool-eyebrow">Design</p>
+            <h1>Color Palette Generator</h1>
+            <p class="tool-desc">Generate, lock, and copy harmonious color palettes.</p>
+          </div>
+          <button class="fav-btn" data-fav-toggle="color-palette" aria-label="Toggle favorite"><i data-icon="star"></i></button>
+        </div>
+
+        <div class="tool-panel card">
+          <div class="toolbar-row">
+            <button class="btn btn-primary btn-sm" id="paletteGenerateBtn">Generate palette</button>
+            <button class="btn btn-ghost btn-sm" id="paletteGradientBtn">Make gradient from palette</button>
+            <span class="muted">Space bar also generates a new palette</span>
+          </div>
+          <div class="palette-strip" id="paletteStrip"></div>
+          <div class="gradient-from-palette" id="paletteGradientPreview" hidden></div>
+        </div>
+      </section>
+
+      <!-- ---------- GRADIENT GENERATOR ---------- -->
+      <section class="view" id="view-gradient-generator" data-view-panel="tool">
+        <div class="tool-header" data-tool-id="gradient-generator">
+          <div>
+            <p class="tool-eyebrow">Design</p>
+            <h1>Gradient Generator</h1>
+            <p class="tool-desc">Build linear or radial CSS gradients visually.</p>
+          </div>
+          <button class="fav-btn" data-fav-toggle="gradient-generator" aria-label="Toggle favorite"><i data-icon="star"></i></button>
+        </div>
+
+        <div class="tool-panel card two-col">
+          <div class="two-col-left">
+            <div class="color-input-row">
+              <label>Color 1 <input type="color" id="gradColor1" value="#3B82F6" /></label>
+              <label>Color 2 <input type="color" id="gradColor2" value="#7C3AED" /></label>
+            </div>
+
+            <div class="control-row">
+              <label>Type</label>
+              <div class="segmented" id="gradType">
+                <button class="seg-btn active" data-type="linear">Linear</button>
+                <button class="seg-btn" data-type="radial">Radial</button>
+              </div>
+            </div>
+
+            <div class="control-row" id="gradAngleRow">
+              <label for="gradAngle">Angle</label>
+              <div class="range-row">
+                <input type="range" id="gradAngle" min="0" max="360" value="135" />
+                <span class="range-value" id="gradAngleValue">135°</span>
+              </div>
+            </div>
+
+            <button class="btn btn-ghost btn-sm" id="gradCopyBtn">Copy CSS</button>
+            <pre class="code-output" id="gradCssOutput"></pre>
+          </div>
+          <div class="two-col-right">
+            <div class="gradient-preview" id="gradientPreview"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ---------- MARKDOWN PREVIEW ---------- -->
+      <section class="view" id="view-markdown-preview" data-view-panel="tool">
+        <div class="tool-header" data-tool-id="markdown-preview">
+          <div>
+            <p class="tool-eyebrow">Writing</p>
+            <h1>Markdown Preview</h1>
+            <p class="tool-desc">Write markdown on the left, see live HTML on the right.</p>
+          </div>
+          <button class="fav-btn" data-fav-toggle="markdown-preview" aria-label="Toggle favorite"><i data-icon="star"></i></button>
+        </div>
+
+        <div class="tool-panel card two-col even">
+          <div class="two-col-left">
+            <div class="toolbar-row">
+              <span class="field-label" style="margin:0">Editor</span>
+              <button class="btn btn-ghost btn-sm" id="mdCopyHtmlBtn" style="margin-left:auto">Copy HTML</button>
+            </div>
+            <textarea id="mdInput" class="code-area" spellcheck="false"># Hello DevToolkit
+
+Write **markdown** here and see it _live_.
+
+- Bullet one
+- Bullet two
+
+> A quick blockquote
+
+`inline code` and a [link](https://example.com)</textarea>
+          </div>
+          <div class="two-col-right">
+            <span class="field-label">Preview</span>
+            <div class="markdown-preview-box" id="mdPreview"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ---------- BASE64 ---------- -->
+      <section class="view" id="view-base64-tool" data-view-panel="tool">
+        <div class="tool-header" data-tool-id="base64-tool">
+          <div>
+            <p class="tool-eyebrow">Data</p>
+            <h1>Base64 Encoder / Decoder</h1>
+            <p class="tool-desc">Convert text to and from Base64.</p>
+          </div>
+          <button class="fav-btn" data-fav-toggle="base64-tool" aria-label="Toggle favorite"><i data-icon="star"></i></button>
+        </div>
+
+        <div class="tool-panel card two-col even">
+          <div class="two-col-left">
+            <span class="field-label">Plain text</span>
+            <textarea id="b64Input" class="code-area" placeholder="Type or paste text…"></textarea>
+            <div class="toolbar-row">
+              <button class="btn btn-primary btn-sm" id="b64EncodeBtn">Encode →</button>
+            </div>
+          </div>
+          <div class="two-col-right">
+            <span class="field-label">Base64</span>
+            <textarea id="b64Output" class="code-area" placeholder="Base64 output…"></textarea>
+            <div class="toolbar-row">
+              <button class="btn btn-ghost btn-sm" id="b64DecodeBtn">← Decode</button>
+              <button class="btn btn-ghost btn-sm" id="b64CopyBtn">Copy result</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ---------- TEXT UTILITIES ---------- -->
+      <section class="view" id="view-text-utilities" data-view-panel="tool">
+        <div class="tool-header" data-tool-id="text-utilities">
+          <div>
+            <p class="tool-eyebrow">Writing</p>
+            <h1>Text Utilities</h1>
+            <p class="tool-desc">Count, clean and transform text.</p>
+          </div>
+          <button class="fav-btn" data-fav-toggle="text-utilities" aria-label="Toggle favorite"><i data-icon="star"></i></button>
+        </div>
+
+        <div class="tool-panel card">
+          <textarea id="textUtilInput" class="code-area" placeholder="Type or paste text here…"></textarea>
+          <div class="text-stats-row">
+            <div class="text-stat"><span id="statWords">0</span><label>Words</label></div>
+            <div class="text-stat"><span id="statChars">0</span><label>Characters</label></div>
+            <div class="text-stat"><span id="statCharsNoSpace">0</span><label>No spaces</label></div>
+            <div class="text-stat"><span id="statSentences">0</span><label>Sentences</label></div>
+            <div class="text-stat"><span id="statLines">0</span><label>Lines</label></div>
+          </div>
+          <div class="toolbar-row wrap">
+            <button class="btn btn-ghost btn-sm" data-textop="trim">Remove extra spaces</button>
+            <button class="btn btn-ghost btn-sm" data-textop="upper">UPPERCASE</button>
+            <button class="btn btn-ghost btn-sm" data-textop="lower">lowercase</button>
+            <button class="btn btn-ghost btn-sm" data-textop="capitalize">Capitalize Words</button>
+            <button class="btn btn-ghost btn-sm" data-textop="reverse">Reverse Text</button>
+            <button class="btn btn-ghost btn-sm" id="textUtilCopyBtn">Copy</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ---------- LOREM IPSUM ---------- -->
+      <section class="view" id="view-lorem-ipsum" data-view-panel="tool">
+        <div class="tool-header" data-tool-id="lorem-ipsum">
+          <div>
+            <p class="tool-eyebrow">Writing</p>
+            <h1>Lorem Ipsum Generator</h1>
+            <p class="tool-desc">Generate placeholder text by words, sentences or paragraphs.</p>
+          </div>
+          <button class="fav-btn" data-fav-toggle="lorem-ipsum" aria-label="Toggle favorite"><i data-icon="star"></i></button>
+        </div>
+
+        <div class="tool-panel card">
+          <div class="control-row">
+            <label>Generate by</label>
+            <div class="segmented" id="loremType">
+              <button class="seg-btn active" data-type="words">Words</button>
+              <button class="seg-btn" data-type="sentences">Sentences</button>
+              <button class="seg-btn" data-type="paragraphs">Paragraphs</button>
+            </div>
+          </div>
+          <div class="control-row">
+            <label for="loremCount">Amount</label>
+            <div class="range-row">
+              <input type="range" id="loremCount" min="1" max="50" value="5" />
+              <span class="range-value" id="loremCountValue">5</span>
+            </div>
+          </div>
+          <div class="toolbar-row">
+            <button class="btn btn-primary btn-sm" id="loremGenerateBtn">Generate</button>
+            <button class="btn btn-ghost btn-sm" id="loremCopyBtn">Copy result</button>
+          </div>
+          <div class="code-output lorem-output" id="loremOutput"></div>
+        </div>
+      </section>
+
+      <!-- ---------- POMODORO TIMER ---------- -->
+      <section class="view" id="view-pomodoro-timer" data-view-panel="tool">
+        <div class="tool-header" data-tool-id="pomodoro-timer">
+          <div>
+            <p class="tool-eyebrow">Focus</p>
+            <h1>Pomodoro Timer</h1>
+            <p class="tool-desc">25 minutes of focus, 5 minutes of rest.</p>
+          </div>
+          <button class="fav-btn" data-fav-toggle="pomodoro-timer" aria-label="Toggle favorite"><i data-icon="star"></i></button>
+        </div>
+
+        <div class="tool-panel card pomodoro-panel">
+          <div class="pomodoro-modes">
+            <button class="seg-btn active" data-mode="focus">Focus · 25m</button>
+            <button class="seg-btn" data-mode="short">Short Break · 5m</button>
+            <button class="seg-btn" data-mode="long">Long Break · 15m</button>
+          </div>
+
+          <div class="pomodoro-ring-wrap">
+            <svg class="pomodoro-ring" viewBox="0 0 240 240">
+              <circle class="ring-track" cx="120" cy="120" r="108"></circle>
+              <circle class="ring-progress" id="pomodoroRing" cx="120" cy="120" r="108"></circle>
+            </svg>
+            <div class="pomodoro-time" id="pomodoroTime">25:00</div>
+          </div>
+
+          <div class="toolbar-row center">
+            <button class="btn btn-primary" id="pomodoroStartBtn">Start</button>
+            <button class="btn btn-ghost" id="pomodoroPauseBtn">Pause</button>
+            <button class="btn btn-ghost" id="pomodoroResetBtn">Reset</button>
+          </div>
+          <p class="muted center-text" id="pomodoroStatus">Ready when you are.</p>
+        </div>
+      </section>
+
+      <!-- ---------- UNIT CONVERTER ---------- -->
+      <section class="view" id="view-unit-converter" data-view-panel="tool">
+        <div class="tool-header" data-tool-id="unit-converter">
+          <div>
+            <p class="tool-eyebrow">Math</p>
+            <h1>Unit Converter</h1>
+            <p class="tool-desc">Convert length, weight, temperature, time and speed.</p>
+          </div>
+          <button class="fav-btn" data-fav-toggle="unit-converter" aria-label="Toggle favorite"><i data-icon="star"></i></button>
+        </div>
+
+        <div class="tool-panel card">
+          <div class="control-row">
+            <label>Category</label>
+            <div class="segmented" id="unitCategory">
+              <button class="seg-btn active" data-cat="length">Length</button>
+              <button class="seg-btn" data-cat="weight">Weight</button>
+              <button class="seg-btn" data-cat="temperature">Temp</button>
+              <button class="seg-btn" data-cat="time">Time</button>
+              <button class="seg-btn" data-cat="speed">Speed</button>
+            </div>
+          </div>
+
+          <div class="unit-convert-row">
+            <div class="unit-field">
+              <input type="number" id="unitFromValue" value="1" />
+              <select id="unitFromSelect"></select>
+            </div>
+            <button class="icon-btn unit-swap" id="unitSwapBtn" title="Swap"><i data-icon="swap"></i></button>
+            <div class="unit-field">
+              <input type="number" id="unitToValue" readonly />
+              <select id="unitToSelect"></select>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ---------- RANDOM COLOR GENERATOR ---------- -->
+      <section class="view" id="view-random-color" data-view-panel="tool">
+        <div class="tool-header" data-tool-id="random-color">
+          <div>
+            <p class="tool-eyebrow">Design</p>
+            <h1>Random Color Generator</h1>
+            <p class="tool-desc">Generate unlimited random colors, one at a time.</p>
+          </div>
+          <button class="fav-btn" data-fav-toggle="random-color" aria-label="Toggle favorite"><i data-icon="star"></i></button>
+        </div>
+
+        <div class="tool-panel card">
+          <div class="random-color-display" id="randomColorDisplay">
+            <div class="random-color-swatch" id="randomColorSwatch"></div>
+            <div class="random-color-values">
+              <div class="value-row"><span>HEX</span><code id="randomColorHex">#000000</code><button class="icon-btn" data-copy-target="randomColorHex"><i data-icon="copy"></i></button></div>
+              <div class="value-row"><span>RGB</span><code id="randomColorRgb">rgb(0,0,0)</code><button class="icon-btn" data-copy-target="randomColorRgb"><i data-icon="copy"></i></button></div>
+              <div class="value-row"><span>HSL</span><code id="randomColorHsl">hsl(0,0%,0%)</code><button class="icon-btn" data-copy-target="randomColorHsl"><i data-icon="copy"></i></button></div>
+            </div>
+          </div>
+          <button class="btn btn-primary btn-block" id="randomColorBtn">Generate new color</button>
+          <p class="muted center-text">Press Space to generate a new color instantly</p>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- ============ FOOTER ============ -->
+    <footer class="site-footer">
+      <div class="footer-top">
+        <div class="footer-brand">
+          <div class="brand-mark small" aria-hidden="true">
+            <svg viewBox="0 0 32 32" width="20" height="20">
+              <path d="M4 16 L13 6 L13 12 L8 16 L13 20 L13 26 Z" fill="currentColor" opacity="0.9"/>
+              <path d="M28 16 L19 6 L19 12 L24 16 L19 20 L19 26 Z" fill="currentColor"/>
+            </svg>
+          </div>
+          <span>DevToolkit</span>
+          <p>A local-first toolbox for everyday development work. No accounts, no tracking, no server round-trips.</p>
+        </div>
+        <div class="footer-col">
+          <h4>Tools</h4>
+          <a data-jump="password-generator">Password Generator</a>
+          <a data-jump="json-formatter">JSON Formatter</a>
+          <a data-jump="qr-generator">QR Generator</a>
+          <a data-jump="gradient-generator">Gradient Generator</a>
+        </div>
+        <div class="footer-col">
+          <h4>Product</h4>
+          <button class="footer-link" data-view="all-tools">All Tools</button>
+          <button class="footer-link" data-view="favorites">Favorites</button>
+          <button class="footer-link" data-view="settings">Settings</button>
+        </div>
+        <div class="footer-col">
+          <h4>Status</h4>
+          <p class="muted">Runs 100% client-side.<br>Your data never leaves your browser.</p>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© <span id="footerYear"></span> DevToolkit. Built with HTML, CSS &amp; JavaScript.</span>
+      </div>
+    </footer>
+
+  </div>
+</div>
+
+<!-- ============ TOAST ============ -->
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="qrcode.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
